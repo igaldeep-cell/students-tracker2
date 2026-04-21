@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>نظام متابعة الطلاب المتأخرين - ثانوية النخبة الأهلية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            color: #1e2f3e;
+            min-height: 100vh;
+        }
+        body.dark-mode { background: linear-gradient(135deg, #1a2a3a, #0f1a24); color: #e0e0e0; }
+        body.dark-mode .sidebar { background: #1a252f; }
+        body.dark-mode .main-content { background: transparent; }
+        body.dark-mode .form-card, body.dark-mode .table-wrapper, body.dark-mode .stat-card { background: #2c3e50; color: #ecf0f1; }
+        body.dark-mode .student-table th { background: #1e4a6e; color: white; }
+        body.dark-mode .student-table td { border-bottom: 1px solid #4a627a; }
+        
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 320px;
+            background: #1e3a4d;
+            background: linear-gradient(145deg, #1a3a4a 0%, #0f2c3a 100%);
+            padding: 25px 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.2);
+        }
+        
+        .sidebar-header {
+            text-align: center;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ffa500;
+        }
+        
+        .sidebar-header h2 {
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+        
+        .sidebar-header p {
+            font-size: 0.8rem;
+            color: #cce7f0;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+        
+        .sidebar-title {
+            font-weight: 800;
+            color: #ffd700;
+            margin-bottom: 15px;
+            padding-right: 10px;
+            border-right: 4px solid #ffa500;
+            font-size: 1rem;
+        }
+        
+        .sidebar .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .sidebar .form-group label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #cce7f0;
+            font-size: 0.85rem;
+        }
+        
+        .sidebar .form-group input, 
+        .sidebar .form-group select, 
+        .sidebar .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 50px;
+            border: 1px solid #2c5f7a;
+            background: #f0f7fc;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.85rem;
+        }
+        
+        .sidebar .form-group textarea {
+            border-radius: 20px;
+            resize: vertical;
+        }
+        
+        .sidebar .form-group input:focus, 
+        .sidebar .form-group select:focus {
+            border-color: #ffa500;
+            outline: none;
+            box-shadow: 0 0 5px rgba(255,165,0,0.5);
+        }
+        
+        .sidebar-btn {
+            width: 100%;
+            margin-bottom: 10px;
+            justify-content: center;
+        }
+        
+        .sidebar .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .sidebar .btn-success {
+            background: #27ae60;
+            border: none;
+        }
+        
+        .sidebar .btn-info {
+            background: #2980b9;
+            border: none;
+        }
+        
+        .sidebar .btn-save {
+            background: #16a085;
+            border: none;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 25px 30px;
+            overflow-x: auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e4a6e, #0f2c3f);
+            padding: 20px 25px;
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 { font-size: 1.5rem; margin-bottom: 5px; }
+        .header p { font-size: 0.85rem; opacity: 0.9; }
+        
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            border: none;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+        .btn-primary { background: #2c5f8a; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #e67e22; color: white; }
+        .btn-danger { background: #c0392b; color: white; }
+        .btn-info { background: #3498db; color: white; }
+        .btn-secondary { background: #95a5a6; color: white; }
+        .btn-dark { background: #2c3e50; color: white; }
+        .btn-purple { background: #8e44ad; color: white; }
+        .btn-save { background: #16a085; color: white; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .stat-number { font-size: 2rem; font-weight: 800; color: #e67e22; }
+        .stat-name { font-size: 0.8rem; font-weight: bold; margin-top: 5px; color: #2c5f8a; }
+        
+        .table-wrapper {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        .student-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .student-table th, .student-table td { padding: 10px 6px; text-align: center; border-bottom: 1px solid #eee; }
+        .student-table th { background: #f0f7fc; color: #1e4a6e; font-weight: 800; }
+        .student-table tr:hover { background: #fef7e0; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        .modal-content {
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 28px;
+            padding: 25px;
+        }
+        .close-modal { float: left; font-size: 1.8rem; cursor: pointer; background: none; border: none; }
+        .signature-line { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px dashed #ccc; }
+        .signature-box { text-align: center; width: 45%; }
+        .signature-box .name { font-weight: bold; margin-top: 10px; border-top: 1px solid #000; padding-top: 5px; display: inline-block; width: 80%; }
+        .save-notification { position: fixed; bottom: 20px; right: 20px; background: #27ae60; color: white; padding: 12px 20px; border-radius: 50px; display: none; z-index: 1000; font-weight: bold; }
+        
+        @media (max-width: 900px) {
+            .app-container { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; }
+        }
+        @media print {
+            .sidebar, .toolbar, .btn, .modal { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>📚 إدارة الفصول</h2>
+            <p>إضافة فصول وطلاب</p>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">🏫 فصل جديد</div>
+            <div class="form-group"><label>اسم الفصل</label><input type="text" id="newClassName" placeholder="مثال: 3 ثانوي 2"></div>
+            <div class="form-group"><label>أسماء الطلاب (اسم في كل سطر)</label><textarea id="studentsListInput" rows="3" placeholder="أحمد محمد&#10;خالد علي&#10;سارة أحمد"></textarea></div>
+            <button class="btn btn-success sidebar-btn" onclick="addClass()">➕ إضافة فصل كامل</button>
+            <button class="btn btn-info sidebar-btn" onclick="showClassesModal()">📋 عرض الفصول</button>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">⏱️ تسجيل تأخير</div>
+            <div class="form-group"><label>اختر الفصل</label><select id="classSelect" onchange="loadClassStudents()"><option value="">-- اختر فصل --</option></select></div>
+            <div class="form-group"><label>اختر الطالب</label><select id="studentSelect"><option value="">-- اختر طالب --</option></select></div>
+            <div class="form-group"><label>اليوم</label><select id="daySelect"><option>الأحد</option><option>الإثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select></div>
+            <div class="form-group"><label>التاريخ</label><input type="date" id="dateInput"></div>
+            <div class="form-group"><label>مقدار التأخر (دقائق)</label><input type="number" id="delayMinutes" min="1" placeholder="مثال: 15"></div>
+            <button class="btn btn-success sidebar-btn" onclick="addDelay()">➕ إضافة تأخير</button>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">💾 حفظ البيانات</div>
+            <button class="btn btn-save sidebar-btn" onclick="saveAllDataManually()">💾 حفظ جميع البيانات يدوياً</button>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>📋 نظام متابعة الطلاب المتأخرين</h1>
+            <p>ثانوية النخبة الأهلية - إدارة شؤون الطلاب</p>
+        </div>
+        
+        <div class="toolbar">
+            <button class="btn btn-primary" onclick="exportAllToPDF()">📄 حفظ PDF شامل</button>
+            <button class="btn btn-success" onclick="exportToExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-info" onclick="printAllTable()">🖨️ طباعة الجدول</button>
+            <button class="btn btn-warning" onclick="showAllStudentsReport()">📈 تقرير الطلاب</button>
+            <button class="btn btn-purple" onclick="showMultiStudentsPrint()">🖨️ تقارير متعددة</button>
+            <button class="btn btn-dark" onclick="toggleDarkMode()">🌙 وضع الليل</button>
+            <button class="btn btn-danger" onclick="deleteAllDelays()">🗑️ مسح الكل</button>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card"><h3>📊 إجمالي الطلاب</h3><div class="stat-number" id="totalStudentsStat">0</div></div>
+            <div class="stat-card"><h3>⏱️ إجمالي ساعات التأخير</h3><div class="stat-number" id="totalHoursStat">0.00</div><div class="stat-name">ساعة</div></div>
+            <div class="stat-card"><h3>📅 عدد التأخيرات</h3><div class="stat-number" id="totalRecordsStat">0</div><div class="stat-name">تأخير مسجل</div></div>
+            <div class="stat-card"><h3>🏆 أعلى طالب تأخيراً</h3><div class="stat-number" id="topStudentStat">-</div><div class="stat-name" id="topStudentHours">0 ساعة</div></div>
+        </div>
+        
+        <div class="table-wrapper" id="printTable">
+            <h2 style="margin-bottom:15px;">📋 سجل تأخيرات الطلاب</h2>
+            <table class="student-table" id="delaysTable">
+                <thead>
+                    <tr><th>#</th><th>اسم الطالب</th><th>الفصل</th><th>اليوم</th><th>التاريخ</th><th>التأخر (دقائق)</th><th>ساعات</th><th>الإجراءات</th></tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="classesModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeClassesModal()">&times;</button><h3>📚 إدارة الفصول والطلاب</h3><div id="classesList"></div></div></div>
+<div id="singleStudentModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeSingleStudentModal()">&times;</button><div id="singleStudentReport"></div><div style="margin-top:20px;"><button class="btn btn-primary" onclick="printSingleReport()">🖨️ طباعة</button><button class="btn btn-success" onclick="exportSingleReportToPDF()">📄 حفظ PDF</button></div></div></div>
+<div id="multiStudentsModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeMultiStudentsModal()">&times;</button><h3>📋 اختر الطلاب لطباعة تقاريرهم</h3><div id="studentsCheckList"></div><div style="margin-top:20px;"><button class="btn btn-success" onclick="printSelectedStudentsReports()">🖨️ طباعة</button><button class="btn btn-primary" onclick="exportSelectedToPDF()">📄 حفظ PDF</button></div></div></div>
+<div id="reportModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeReportModal()">&times;</button><div id="reportContent"></div><div style="margin-top:20px;"><button class="btn btn-primary" onclick="printReport()">🖨️ طباعة</button><button class="btn btn-success" onclick="exportReportToPDF()">📄 حفظ PDF</button></div></div></div>
+<div id="saveNotification" class="save-notification">✅ تم حفظ جميع البيانات</div>
+
+<script>
+    let schoolClasses = JSON.parse(localStorage.getItem('schoolClasses')) || [];
+    let delays = JSON.parse(localStorage.getItem('delays')) || [];
+    let editId = null;
+    let currentSingleStudent = null;
+    let selectedStudentsForReport = [];
+
+    function getSignatureBlock() {
+        return `<div class="signature-line"><div class="signature-box"><span>وكيل شؤون الطلاب</span><div class="name">عبدالله المعيبد</div></div><div class="signature-box"><span>مدير المدرسة</span><div class="name">سعد بن عبدالله القرني</div></div></div>`;
+    }
+
+    function saveAll() {
+        localStorage.setItem('schoolClasses', JSON.stringify(schoolClasses));
+        localStorage.setItem('delays', JSON.stringify(delays));
+        updateClassSelects();
+        renderTable();
+        updateStats();
+    }
+
+    function saveAllDataManually() {
+        saveAll();
+        let notification = document.getElementById('saveNotification');
+        notification.style.display = 'block';
+        setTimeout(() => notification.style.display = 'none', 2000);
+        alert("✅ تم حفظ جميع البيانات");
+    }
+
+    function addClass() {
+        let className = document.getElementById('newClassName').value.trim();
+        let studentsText = document.getElementById('studentsListInput').value;
+        if(!className) { alert("الرجاء إدخال اسم الفصل"); return; }
+        let students = studentsText.split('\n').filter(s => s.trim().length > 0).map(s => s.trim());
+        if(students.length === 0) { alert("الرجاء إدخال أسماء الطلاب"); return; }
+        let existing = schoolClasses.find(c => c.name === className);
+        if(existing) existing.students = [...new Set([...existing.students, ...students])];
+        else schoolClasses.push({ name: className, students: students });
+        document.getElementById('newClassName').value = '';
+        document.getElementById('studentsListInput').value = '';
+        saveAll();
+        alert(`تم إضافة فصل ${className} بـ ${students.length} طالب`);
+    }
+
+    function updateClassSelects() {
+        let classSelect = document.getElementById('classSelect');
+        classSelect.innerHTML = '<option value="">-- اختر فصل --</option>';
+        schoolClasses.forEach(c => classSelect.innerHTML += `<option value="${c.name}">${c.name}</option>`);
+    }
+
+    function loadClassStudents() {
+        let className = document.getElementById('classSelect').value;
+        let studentSelect = document.getElementById('studentSelect');
+        studentSelect.innerHTML = '<option value="">-- اختر طالب --</option>';
+        if(!className) return;
+        let classObj = schoolClasses.find(c => c.name === className);
+        if(classObj) classObj.students.forEach(s => studentSelect.innerHTML += `<option value="${s}">${s}</option>`);
+    }
+
+    function addDelay() {
+        let className = document.getElementById('classSelect').value;
+        let studentName = document.getElementById('studentSelect').value;
+        let day = document.getElementById('daySelect').value;
+        let date = document.getElementById('dateInput').value;
+        let minutes = parseInt(document.getElementById('delayMinutes').value);
+        if(!className || !studentName || !date || isNaN(minutes)) { alert("يرجى تعبئة جميع الحقول"); return; }
+        let exists = delays.some(d => d.name === studentName && d.date === date && d.id !== editId);
+        if(exists && editId === null) { alert("⚠️ هذا الطالب مسجل له تأخير في نفس التاريخ!"); return; }
+        let hours = minutes / 60;
+        if(editId !== null) {
+            let index = delays.findIndex(d => d.id === editId);
+            if(index !== -1) delays[index] = { id: editId, name: studentName, className, day, date, minutes, hours: hours.toFixed(2) };
+            editId = null;
+            alert("تم تعديل التأخير");
+        } else {
+            delays.push({ id: Date.now(), name: studentName, className, day, date, minutes, hours: hours.toFixed(2) });
+            alert("تم تسجيل التأخير");
+        }
+        clearForm();
+        saveAll();
+    }
+
+    function clearForm() {
+        document.getElementById('classSelect').value = '';
+        document.getElementById('studentSelect').innerHTML = '<option value="">-- اختر طالب --</option>';
+        document.getElementById('delayMinutes').value = '';
+        document.getElementById('dateInput').value = '';
+        editId = null;
+    }
+
+    function editDelay(id) {
+        let delay = delays.find(d => d.id === id);
+        if(delay) {
+            document.getElementById('classSelect').value = delay.className;
+            loadClassStudents();
+            setTimeout(() => document.getElementById('studentSelect').value = delay.name, 100);
+            document.getElementById('daySelect').value = delay.day;
+            document.getElementById('dateInput').value = delay.date;
+            document.getElementById('delayMinutes').value = delay.minutes;
+            editId = id;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function deleteDelay(id) { if(confirm("حذف هذا التأخير؟")){ delays = delays.filter(d => d.id != id); saveAll(); } }
+    function deleteAllDelays() { if(confirm("⚠️ حذف جميع التأخيرات بشكل نهائي؟")){ delays = []; saveAll(); } }
+
+    function renderTable() {
+        let sortedDelays = [...delays].sort((a,b) => new Date(b.date) - new Date(a.date));
+        let tbody = document.getElementById('tableBody');
+        if(sortedDelays.length === 0) { tbody.innerHTML = '<tr><td colspan="8">لا توجد تأخيرات مسجلة</td></tr>'; return; }
+        tbody.innerHTML = sortedDelays.map((d,idx) => `<tr>
+            <td>${idx+1}</td>
+            <td>${d.name}</td>
+            <td>${d.className}</td>
+            <td>${d.day}</td>
+            <td>${d.date}</td>
+            <td>${d.minutes} دقيقة</td>
+            <td>${d.hours} ساعة</td>
+            <td><button class="btn btn-warning" style="padding:3px 10px;" onclick="editDelay(${d.id})">✏️ تعديل</button> <button class="btn btn-danger" style="padding:3px 10px;" onclick="deleteDelay(${d.id})">🗑️ حذف</button> <button class="btn btn-info" style="padding:3px 10px;" onclick="showSingleStudentReport('${d.name}')">📄 تقرير</button></td>
+        </tr>`).join('');
+    }
+
+    function updateStats() {
+        let uniqueNames = [...new Set(delays.map(d => d.name))];
+        let totalHours = delays.reduce((s,d) => s + parseFloat(d.hours),0);
+        let totalRecords = delays.length;
+        let studentHours = {};
+        delays.forEach(d => { studentHours[d.name] = (studentHours[d.name] || 0) + parseFloat(d.hours); });
+        let topStudent = "", topHours = 0;
+        for(let name in studentHours) if(studentHours[name] > topHours) { topHours = studentHours[name]; topStudent = name; }
+        document.getElementById('totalStudentsStat').innerText = uniqueNames.length;
+        document.getElementById('totalHoursStat').innerText = totalHours.toFixed(2);
+        document.getElementById('totalRecordsStat').innerText = totalRecords;
+        if(topStudent) { document.getElementById('topStudentStat').innerHTML = topStudent; document.getElementById('topStudentHours').innerHTML = topHours.toFixed(2) + " ساعة"; }
+        else { document.getElementById('topStudentStat').innerHTML = "-"; document.getElementById('topStudentHours').innerHTML = "0 ساعة"; }
+    }
+
+    function showSingleStudentReport(studentName) {
+        currentSingleStudent = studentName;
+        let studentDelays = delays.filter(d => d.name === studentName);
+        let totalHours = studentDelays.reduce((s,d) => s + parseFloat(d.hours),0);
+        let className = studentDelays.length > 0 ? studentDelays[0].className : '-';
+        let html = `<div style="text-align:center;"><h2>ثانوية النخبة الأهلية</h2><h3>تقرير تأخيرات الطالب</h3></div>
+            <div style="background:#f0f7fc; padding:15px; border-radius:20px; margin:20px 0;"><p><strong>اسم الطالب:</strong> ${studentName}</p><p><strong>الفصل:</strong> ${className}</p>
+            <p><strong>إجمالي ساعات التأخير:</strong> ${totalHours.toFixed(2)} ساعة</p><p><strong>عدد مرات التأخير:</strong> ${studentDelays.length} مرة</p></div>
+            <table style="width:100%; border-collapse:collapse;"><thead><tr style="background:#2c5f8a; color:white;"><th>#</th><th>اليوم</th><th>التاريخ</th><th>مقدار التأخر</th><th>ساعات</th></tr></thead><tbody>`;
+        studentDelays.forEach((d,idx) => html += `<tr><td>${idx+1}</td><td>${d.day}</td><td>${d.date}</td><td>${d.minutes} دقيقة</td><td>${d.hours} ساعة</td></tr>`);
+        html += `</tbody></table>` + getSignatureBlock();
+        document.getElementById('singleStudentReport').innerHTML = html;
+        renderTable();
+        document.getElementById('singleStudentModal').style.display = 'block';
+    }
+
+    function showMultiStudentsPrint() {
+        let uniqueStudents = [...new Set(delays.map(d => d.name))];
+        if(uniqueStudents.length === 0) { alert("لا يوجد طلاب مسجلين"); return; }
+        let html = `<div style="max-height:300px; overflow-y:auto; border:1px solid #ddd; border-radius:20px; padding:15px;">
+            <button onclick="toggleSelectAll()" style="margin-bottom:10px; padding:8px 15px; background:#e0eafc; border:none; border-radius:50px; cursor:pointer;">☑️ تحديد الكل</button>`;
+        uniqueStudents.forEach(s => html += `<label style="display:flex; align-items:center; gap:10px; padding:8px; border-bottom:1px solid #eee; cursor:pointer;"><input type="checkbox" value="${s}" class="student-checkbox" onchange="updateSelectedStudents()"><span>${s}</span></label>`);
+        html += `</div><p>تم اختيار <span id="selectedCount">0</span> طالب</p>`;
+        document.getElementById('studentsCheckList').innerHTML = html;
+        document.getElementById('multiStudentsModal').style.display = 'block';
+        selectedStudentsForReport = [];
+    }
+    function updateSelectedStudents() { let checkboxes = document.querySelectorAll('.student-checkbox'); selectedStudentsForReport = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value); document.getElementById('selectedCount').innerText = selectedStudentsForReport.length; }
+    function toggleSelectAll() { let checkboxes = document.querySelectorAll('.student-checkbox'); let allChecked = Array.from(checkboxes).every(cb => cb.checked); checkboxes.forEach(cb => cb.checked = !allChecked); updateSelectedStudents(); }
+    function printSelectedStudentsReports() { if(selectedStudentsForReport.length === 0) { alert("الرجاء اختيار طالب"); return; } let printWindow = window.open('', '_blank'); let allHtml = `<html dir="rtl"><head><title>تقارير الطلاب</title><style>body{font-family:'Tajawal',sans-serif;padding:30px;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #000;padding:8px;text-align:center;} .signature-line{display:flex;justify-content:space-between;margin-top:30px;} .signature-box{text-align:center;width:45%;} .signature-box .name{border-top:1px solid #000;margin-top:10px;padding-top:5px;}</style></head><body>`;
+        selectedStudentsForReport.forEach(student => { let studentDelays = delays.filter(d => d.name === student); let totalHours = studentDelays.reduce((s,d) => s + parseFloat(d.hours),0); let className = studentDelays[0]?.className || '-'; allHtml += `<div style="page-break-after:always;"><div style="text-align:center;"><h2>ثانوية النخبة الأهلية</h2><h3>تقرير الطالب: ${student}</h3></div><p><strong>الفصل:</strong> ${className}</p><p><strong>إجمالي ساعات التأخير:</strong> ${totalHours.toFixed(2)}</p><table><thead><tr><th>#</th><th>اليوم</th><th>التاريخ</th><th>التأخر</th><th>ساعات</th></tr></thead><tbody>`;
+            studentDelays.forEach((d,idx) => allHtml += `<tr><td>${idx+1}</td><td>${d.day}</td><td>${d.date}</td><td>${d.minutes} دقيقة</td><td>${d.hours}</td></tr>`);
+            allHtml += `</tbody></table><div class="signature-line"><div class="signature-box"><span>وكيل شؤون الطلاب</span><div class="name">عبدالله المعيبد</div></div><div class="signature-box"><span>مدير المدرسة</span><div class="name">سعد بن عبدالله القرني</div></div></div></div>`;
+        });
+        allHtml += `</body></html>`; printWindow.document.write(allHtml); printWindow.document.close(); printWindow.print();
+    }
+    function exportSelectedToPDF() { if(selectedStudentsForReport.length === 0) { alert("الرجاء اختيار طالب"); return; } let element = document.createElement('div'); let allHtml = ''; selectedStudentsForReport.forEach(student => { let studentDelays = delays.filter(d => d.name === student); let totalHours = studentDelays.reduce((s,d) => s + parseFloat(d.hours),0); let className = studentDelays[0]?.className || '-'; allHtml += `<div style="margin-bottom:40px;"><div style="text-align:center;"><h2>ثانوية النخبة الأهلية</h2><h3>تقرير الطالب: ${student}</h3></div><p><strong>الفصل:</strong> ${className}</p><p><strong>إجمالي ساعات التأخير:</strong> ${totalHours.toFixed(2)}</p><table style="width:100%; border-collapse:collapse;"><thead><tr><th>#</th><th>اليوم</th><th>التاريخ</th><th>التأخر</th><th>ساعات</th></tr></thead><tbody>`;
+        studentDelays.forEach((d,idx) => allHtml += `<tr><td>${idx+1}</td><td>${d.day}</td><td>${d.date}</td><td>${d.minutes} دقيقة</td><td>${d.hours}</td></tr>`);
+        allHtml += `</tbody></table><div class="signature-line"><div class="signature-box"><span>وكيل شؤون الطلاب</span><div class="name">عبدالله المعيبد</div></div><div class="signature-box"><span>مدير المدرسة</span><div class="name">سعد بن عبدالله القرني</div></div></div></div>`;
+        }); element.innerHTML = allHtml; html2pdf().set({ margin: [0.5,0.5,0.5,0.5], filename: `تقارير_طلاب.pdf` }).from(element).save(); alert("جاري حفظ PDF"); }
+    function showAllStudentsReport() { let studentsMap = new Map(); delays.forEach(d => { if(!studentsMap.has(d.name)) studentsMap.set(d.name, { name: d.name, class: d.className, totalHours: 0, records: 0 }); let stu = studentsMap.get(d.name); stu.totalHours += parseFloat(d.hours); stu.records++; }); let sorted = Array.from(studentsMap.values()).sort((a,b) => b.totalHours - a.totalHours); let html = `<h3>📊 تقرير الطلاب المتأخرين</h3><table style="width:100%; border-collapse:collapse;"><thead><tr><th>#</th><th>الطالب</th><th>الفصل</th><th>ساعات التأخير</th><th>عدد المرات</th><th>التصنيف</th></tr></thead><tbody>`; sorted.forEach((s,idx) => { let level = s.totalHours >= 5 ? "🔴 عالي" : (s.totalHours >= 2 ? "🟡 متوسط" : "🟢 منخفض"); html += `<tr><td>${idx+1}</td><td><a href="#" onclick="showSingleStudentReport('${s.name}');return false;">${s.name}</a></td><td>${s.class}</td><td>${s.totalHours.toFixed(2)}</td><td>${s.records}</td><td>${level}</td></tr>`; }); html += `</tbody></table><p><strong>إجمالي ساعات التأخير:</strong> ${delays.reduce((s,d)=>s+parseFloat(d.hours),0).toFixed(2)} ساعة</p>` + getSignatureBlock(); document.getElementById('reportContent').innerHTML = html; document.getElementById('reportModal').style.display = 'block'; }
+    function showClassesModal() { let html = '<div style="max-height:500px; overflow-y:auto;">'; schoolClasses.forEach(c => { html += `<div style="border:1px solid #ddd; border-radius:20px; padding:15px; margin-bottom:15px;"><h4>📖 ${c.name} <button class="btn btn-danger" style="padding:3px 10px;" onclick="deleteClass('${c.name}')">🗑️ حذف</button></h4><div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">`; c.students.forEach(s => html += `<span style="background:#e0eafc; padding:5px 12px; border-radius:50px;">${s}</span>`); html += `</div></div>`; }); html += '</div>'; document.getElementById('classesList').innerHTML = html; document.getElementById('classesModal').style.display = 'block'; }
+    function deleteClass(className) { if(confirm(`حذف فصل ${className} بالكامل؟`)) { schoolClasses = schoolClasses.filter(c => c.name !== className); delays = delays.filter(d => d.className !== className); saveAll(); showClassesModal(); alert(`تم حذف فصل ${className}`); } }
+    function closeSingleStudentModal() { document.getElementById('singleStudentModal').style.display = 'none'; currentSingleStudent = null; renderTable(); }
+    function closeMultiStudentsModal() { document.getElementById('multiStudentsModal').style.display = 'none'; }
+    function closeClassesModal() { document.getElementById('classesModal').style.display = 'none'; }
+    function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+    function printSingleReport() { let content = document.getElementById('singleStudentReport').innerHTML; let printWindow = window.open('', '_blank'); printWindow.document.write(`<html dir="rtl"><head><title>تقرير طالب</title><style>body{font-family:'Tajawal',sans-serif;padding:30px;} .signature-line{display:flex;justify-content:space-between;margin-top:30px;} .signature-box{text-align:center;width:45%;} .signature-box .name{border-top:1px solid #000;margin-top:10px;padding-top:5px;}</style></head><body>${content}</body></html>`); printWindow.document.close(); printWindow.print(); }
+    function exportSingleReportToPDF() { let element = document.getElementById('singleStudentReport'); html2pdf().from(element).save(`تقرير_${currentSingleStudent}.pdf`); }
+    function exportAllToPDF() { let element = document.getElementById('printTable'); html2pdf().set({ margin: [0.5,0.5,0.5,0.5], filename: `تأخيرات.pdf` }).from(element).save(); }
+    function exportToExcel() { let csv = "اسم الطالب,الفصل,اليوم,التاريخ,مقدار التأخر(دقائق),ساعات التأخير\n" + delays.map(d => `${d.name},${d.className},${d.day},${d.date},${d.minutes},${d.hours}`).join("\n"); let blob = new Blob(["\uFEFF" + csv], {type: "text/csv;charset=utf-8;"}); let link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "تأخيرات.csv"; link.click(); }
+    function printAllTable() { window.print(); }
+    function printReport() { window.print(); }
+    function exportReportToPDF() { let element = document.getElementById('reportContent'); html2pdf().from(element).save(`تقرير_الطلاب.pdf`); }
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+    
+    window.addEventListener('beforeunload', () => saveAll());
+    updateClassSelects();
+    renderTable();
+    updateStats();
+</script>
+</body>
+</html>
